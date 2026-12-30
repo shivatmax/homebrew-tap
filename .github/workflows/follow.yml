@@ -1,0 +1,27 @@
+name: Follow Hey Mint's releases
+on:
+  schedule:
+    - cron: "17 */12 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: follow
+jobs:
+  follow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the newest version in the cask
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/shivatmax/hey-mint/releases/latest/download/latest.json -o /tmp/latest.json
+          version="$(jq -er .version /tmp/latest.json)"
+          sha="$(jq -er .sha256 /tmp/latest.json)"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$sha" =~ ^[0-9a-f]{64}$ ]]
+          sed -i -E "s/^  version \".*\"/  version \"$version\"/; s/^  sha256 \".*\"/  sha256 \"$sha\"/" Casks/hey-mint.rb
+          git diff --quiet && { echo "already $version"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "hey-mint $version"
+          git push
