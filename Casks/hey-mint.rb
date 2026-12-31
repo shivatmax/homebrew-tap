@@ -1,6 +1,6 @@
 cask "hey-mint" do
-  version "1.19.0"
-  sha256 "db7ce119eda48f3852e9f34491aa7e31c04768fb06629c0c3b6cc469960337a6"
+  version "1.20.0"
+  sha256 "e23f7a65d39b4fe06e1f0ac8fdb12a663982c97bd802fe9062b414a0cb0be203"
 
   url "https://github.com/shivatmax/hey-mint/releases/download/v#{version}/Hey-Mint-#{version}-arm64.dmg"
   name "Hey Mint"
